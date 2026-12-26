@@ -89,12 +89,13 @@ Your zones ranked by hourly profit, with all your sessions added together.
 
 **Time**, **Sessions** and **Nodes** show how much mining is behind each number. The more there is, the more you can trust the ranking.
 
-Time counts for the zone you were in, so searching a zone and finding nothing lowers its hourly profit.
+Time counts for the zone you were in, so searching a zone and finding nothing lowers its hourly profit. Time in cities and inns isn't counted for any zone.
 
 ## How sessions work
 
 - A session **starts** at your first node.
-- It **pauses by itself** after 10 minutes without a node, and continues at your next one. The idle time doesn't count against your hourly numbers.
+- It **keeps running** until you pause it or a new one starts. Taking a break? Click **II**, so the break doesn't lower your hourly numbers. Click **>** when you continue, because nothing is counted while paused.
+- When a session is saved, the time after your last node is left out.
 - A **new session** starts when you mine or log in an hour or more after your last node, or when you click the round arrow.
 - Sessions with **at least 5 minutes of mining** are saved. The last 200 are kept, for all characters on your account together.
 

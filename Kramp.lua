@@ -4,7 +4,6 @@ local PICKAXE = "Interface\\Icons\\INV_Pick_02"
 local MINING_SPELL = 2575
 local CAST_WINDOW = 10    -- seconds between a mining cast and its loot
 local PUSH_WINDOW = 3     -- seconds after node loot in which pushed items count as bonus
-local IDLE_LIMIT = 600    -- auto-pause after this long without a node
 local MIN_RATE_TIME = 60  -- rates use at least this many seconds, so they don't spike at the start
 local SESSION_GAP = 3600  -- a node mined this long after the previous one starts a new session
 local MIN_SAVED = 300     -- shorter sessions are not saved to the history
@@ -81,11 +80,9 @@ local function Expired()
     return session.last and time() - session.last >= SESSION_GAP
 end
 
--- Mining starts a new session and wakes an auto-paused one. A manual pause stays.
+-- The first node starts the session. A paused one stays paused.
 local function Activity()
-    if session.state == "ready" or session.state == "idle" then
-        session.state = "running"
-    end
+    if session.state == "ready" then session.state = "running" end
     session.idle = 0
     session.last = time()
     -- The time since the last node was mining after all: give it to the zones it was spent in.
@@ -101,17 +98,9 @@ local function Tick(dt)
     if session.state ~= "running" then return end
     session.elapsed = session.elapsed + dt
     session.idle = session.idle + dt
+    if IsResting() then return end   -- time in a city or inn says nothing about a zone
     local zone = Zone()
     session.gap[zone] = (session.gap[zone] or 0) + dt
-    if session.idle >= IDLE_LIMIT then
-        -- The idle stretch was not mining, so it does not count against the rates.
-        -- It stays on the visible clock, which must never jump back.
-        session.away = (session.away or 0) + session.idle
-        session.elapsed = math.max(0, session.elapsed - session.idle)
-        session.idle = 0
-        wipe(session.gap)
-        session.state = "idle"
-    end
 end
 
 local function PerHour(n, elapsed)
@@ -450,7 +439,7 @@ end
 
 local function RefreshHeader()
     local running = session.state == "running"
-    ui.time:SetText(Clock(session.elapsed + (session.away or 0)))
+    ui.time:SetText(Clock(session.elapsed))
     if running then ui.time:SetTextColor(0.4, 1, 0.4) else ui.time:SetTextColor(0.7, 0.7, 0.7) end
     ui.pause.text:SetText(running and "II" or ">")
 end
@@ -1064,6 +1053,7 @@ events:SetScript("OnEvent", function(self, event, ...)
     db.pinned = db.pinned or { unpack(ns.DEFAULT_PINS) }
     if KrampSession and KrampSession.items then session = KrampSession else NewSession() end
     session.zones, session.gap = session.zones or {}, session.gap or {}   -- sessions from before 1.5
+    if session.state == "idle" then session.state = "running" end   -- older versions paused by themselves
     if Expired() then NewSession() end
 
     -- Asks the server for uncached items; the ticker below shows them once they arrive.
