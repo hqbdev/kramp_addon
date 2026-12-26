@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: |cffff9933Kramp|r
+## Notes: Compact mining session tracker. /kramp for settings.
+## Version: @project-version@
+## IconTexture: Interface\Icons\INV_Pick_02
+## Category: Professions
+## SavedVariables: KrampDB
+## SavedVariablesPerCharacter: KrampSession
+## OptionalDeps: Auctionator
+## AddonCompartmentFunc: Kramp_OnCompartmentClick
+
+Data.lua
+Kramp.lua
+Report.lua
+Settings.lua
